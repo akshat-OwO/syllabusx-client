@@ -46,3 +46,5 @@ wrangler.jsonc
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.feature-tests/

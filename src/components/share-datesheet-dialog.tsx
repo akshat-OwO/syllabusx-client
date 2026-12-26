@@ -29,15 +29,18 @@ export function ShareDatesheetDialog({
                 body: JSON.stringify({ title, authorName, dates }),
             });
 
-            if (!res.ok) {
-                const errorData = await res.json();
-                throw new Error(
-                    errorData.message || "Failed to share datesheet"
-                );
+            const result = await res.json();
+            if (
+                !res.ok ||
+                !result ||
+                typeof result !== "object" ||
+                !("url" in result) ||
+                typeof result.url !== "string" ||
+                !result.url
+            ) {
+                throw new Error("Failed to share datesheet");
             }
-
-            const { url } = await res.json();
-            await navigator.clipboard.writeText(url);
+            await navigator.clipboard.writeText(result.url);
 
             toast({
                 title: "Share link copied!",
@@ -49,7 +52,7 @@ export function ShareDatesheetDialog({
             toast({
                 title: "Error sharing datesheet",
                 description:
-                    "Please try again later.You can share only 1 datesheet in 24hrs.",
+                    "Please try again later. You can share one datesheet every 24 hours.",
                 variant: "destructive",
             });
         } finally {

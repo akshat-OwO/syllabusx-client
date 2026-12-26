@@ -1,15 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useFeedback } from "@/hooks/use-feedback";
 import { FeedbackSchema, TFeedbackSchema } from "@/lib/schemas";
-import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import axios, { AxiosError } from "axios";
 import { MessageSquare, UploadCloud } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
-import { Button, buttonVariants } from "./ui/button";
+import { Button } from "./ui/button";
 import {
     Form,
     FormControl,
@@ -87,7 +87,8 @@ const FeedbackForm = ({}) => {
                                         />
                                     </FormControl>
                                     <FormDescription>
-                                        Your mail so we can spam.
+                                        We use this address to confirm your
+                                        submission.
                                     </FormDescription>
                                     <FormMessage />
                                 </FormItem>
@@ -185,26 +186,16 @@ const FeedbackForm = ({}) => {
                         />
                         <Alert className="col-span-full">
                             <UploadCloud className="h-4 w-4" />
-                            <AlertTitle>
-                                Don&apos;t see file uploader?
-                            </AlertTitle>
+                            <AlertTitle>Want to share study notes?</AlertTitle>
                             <AlertDescription>
-                                File uploader will be made available soon! Till
-                                then DM us on{" "}
-                                <a
-                                    href="https://www.instagram.com/syllabusx_.live/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className={cn(
-                                        buttonVariants({
-                                            variant: "link",
-                                            className:
-                                                "h-fit px-0 py-0 underline",
-                                        })
-                                    )}
+                                <Link
+                                    href="/contact-us#contribute"
+                                    className="underline"
+                                    onClick={feedback.onClose}
                                 >
-                                    Instagram
-                                </a>
+                                    See contribution options
+                                </Link>{" "}
+                                on the contact page.
                             </AlertDescription>
                         </Alert>
                     </form>

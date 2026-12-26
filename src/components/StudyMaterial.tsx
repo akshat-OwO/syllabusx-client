@@ -4,7 +4,7 @@ import { Courses, Tab } from "@/config";
 import { useAi } from "@/hooks/use-ai";
 import useStore from "@/hooks/use-store";
 import { useEmbed } from "@/hooks/use-embed";
-import { useFeedback } from "@/hooks/use-feedback";
+import Link from "next/link";
 import { getBcaStudyMaterial, getBtechStudyMaterial } from "@/lib/server";
 import { cn } from "@/lib/utils";
 import {
@@ -28,6 +28,8 @@ import { Skeleton } from "./ui/skeleton";
 import { TabsContent } from "./ui/tabs";
 import axios, { AxiosResponse } from "axios";
 // import { useStore } from "zustand";
+
+type Vote = { id: string; name: string; voteCount: number; hasVoted: boolean };
 
 interface StudyMaterialProps {
     tab: Tab;
@@ -79,7 +81,9 @@ const StudyMaterial = ({
         return [];
     };
 
-    const { data, isLoading, error, refetch, isFetching } = useQuery({
+    const { data, isLoading, error, refetch, isFetching } = useQuery<
+        Drive[] | null
+    >({
         queryKey: generateQueryKey(),
         queryFn: async () => {
             if (course === Courses.BTECH) {
@@ -108,20 +112,16 @@ const StudyMaterial = ({
         },
     });
 
-    const { data: votes, isLoading: isVoteLoading } = useQuery({
+    const { data: votes, isLoading: isVoteLoading } = useQuery<Vote[]>({
         queryKey: generateUpvoteQueryKey(),
         enabled: Array.isArray(data) && data.length > 0,
         queryFn: async () => {
-            const files = data!.map((d) => ({ id: d.id, name: d.name }));
+            const files = data!.map((d: Drive) => ({ id: d.id, name: d.name }));
 
-            const response: AxiosResponse<
-                {
-                    id: string;
-                    name: string;
-                    voteCount: number;
-                    hasVoted: boolean;
-                }[]
-            > = await axios.post(`/api/vote?action=getVotes`, files);
+            const response: AxiosResponse<Vote[]> = await axios.post(
+                `/api/vote?action=getVotes`,
+                files
+            );
 
             return response.data;
         },
@@ -148,7 +148,7 @@ const StudyMaterial = ({
 
             {data && !error && (
                 <div className="grid grid-cols-2 gap-4 rounded-md bg-accent p-1.5 md:grid-cols-3 xl:grid-cols-4">
-                    {data.map((d) => (
+                    {data.map((d: Drive) => (
                         <div
                             key={d.id}
                             className={cn(
@@ -183,7 +183,7 @@ const StudyMaterial = ({
                                     material={d}
                                     isLoading={isVoteLoading}
                                     vote={votes?.find(
-                                        (vote) => vote.id === d.id
+                                        (vote: Vote) => vote.id === d.id
                                     )}
                                 />
                                 <div
@@ -218,24 +218,17 @@ StudyMaterial.Skeleton = function StudyMaterialSkeleton() {
 };
 
 StudyMaterial.Error = function StudyMaterialError() {
-    const feedback = useFeedback();
-
     return (
         <>
             <Alert variant="secondary" className="border-0">
                 <AlertCircle className="h-5 w-5" />
                 <AlertTitle>No notes found!</AlertTitle>
                 <AlertDescription>
-                    Looks like this subject is feeling a bit lonely without
-                    notes! Be the hero, upload some using our{" "}
-                    <Button
-                        variant="link"
-                        className="h-fit px-0 py-0 underline"
-                        onClick={feedback.onOpen}
-                    >
-                        feedback form
-                    </Button>
-                    !
+                    Have notes for this subject?{" "}
+                    <Link href="/contact-us#contribute" className="underline">
+                        Share them for review
+                    </Link>
+                    .
                 </AlertDescription>
             </Alert>
         </>
