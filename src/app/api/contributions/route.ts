@@ -33,7 +33,12 @@ export async function POST(request: Request) {
 
     try {
         const ip = request.headers.get("cf-connecting-ip") || "local";
-        const { success } = await limiter.limit(ip);
+        const { success, reason } = await limiter.limit(ip);
+        if (reason === "timeout")
+            return fail(
+                "Unable to check submission limits. Try again later.",
+                503
+            );
         if (!success)
             return fail("Too many submissions. Try again in an hour.", 429);
         // Bound chunked requests too, before asking the multipart parser to buffer them.

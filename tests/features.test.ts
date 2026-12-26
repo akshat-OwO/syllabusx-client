@@ -99,3 +99,16 @@ test("submissions require both Discord and rate limiting configuration", () => {
     for (const key of Object.keys(env))
         assert.equal(getContributionConfig({ ...env, [key]: "" }), null, key);
 });
+
+test("subject punctuation is allowed, but line breaks and invalid lengths are rejected", async () => {
+    const body = form();
+    body.set("link", url);
+    for (const subject of ["C/C++", "Probability: Unit 1"]) {
+        body.set("subject", subject);
+        assert.equal((await parseContribution(body))?.subject, subject);
+    }
+    for (const subject of ["A", "A".repeat(101), "Math\nNotes"]) {
+        body.set("subject", subject);
+        assert.equal(await parseContribution(body), null);
+    }
+});

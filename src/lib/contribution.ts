@@ -49,7 +49,7 @@ export async function parseContribution(form: FormData) {
     if (
         (branch !== null && typeof branch !== "string") ||
         typeof subject !== "string" ||
-        !/^[\p{L}\p{M}\p{N} .,&()+#'-]{2,100}$/u.test(subject.trim()) ||
+        !/^[\p{L}\p{M}\p{N} .,&()+#':\/-]{2,100}$/u.test(subject.trim()) ||
         !["btech", "bca"].includes(String(course)) ||
         typeof semester !== "string" ||
         !/^\d(st|nd|rd|th)$/.test(semester) ||
