@@ -89,11 +89,15 @@ const NavLinks = ({ modKey }: NavLinksProps) => {
                 <ThemeCustomizer />
                 <Sheet>
                     <SheetTrigger asChild>
-                        <Button variant={"ghost"} size={"icon"}>
+                        <Button
+                            aria-label="Open navigation"
+                            variant={"ghost"}
+                            size={"icon"}
+                        >
                             <Menu className="h-4 w-4" />
                         </Button>
                     </SheetTrigger>
-                    <SheetContent accessibleTitle={false}>
+                    <SheetContent>
                         <SheetHeader>
                             <SheetTitle>Menu</SheetTitle>
                         </SheetHeader>
