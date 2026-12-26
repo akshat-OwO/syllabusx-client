@@ -1,3 +1,4 @@
+import { getContributionConfig } from "@/lib/contribution-config";
 import { ContributionForm } from "@/components/ContributionForm";
 import { FeedbackFormTrigger } from "@/components/FeedbackForm";
 import { buttonVariants } from "@/components/ui/button";
@@ -64,7 +65,7 @@ const Page = () => {
                     Mail us <Mail className="h-4 w-4" />
                 </a>
             </div>
-            {process.env.CONTRIBUTIONS_CHANNEL_ID ? (
+            {getContributionConfig() ? (
                 <ContributionForm />
             ) : (
                 <p

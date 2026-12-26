@@ -47,6 +47,7 @@ export async function parseContribution(form: FormData) {
     const semester = form.get("semester");
     const branch = form.get("branch");
     if (
+        (branch !== null && typeof branch !== "string") ||
         typeof subject !== "string" ||
         !/^[\p{L}\p{M}\p{N} .,&()+#'-]{2,100}$/u.test(subject.trim()) ||
         !["btech", "bca"].includes(String(course)) ||
@@ -61,9 +62,9 @@ export async function parseContribution(form: FormData) {
         subject: subject.trim(),
         course: String(course),
         semester,
-        branch: typeof branch === "string" ? branch : "",
+        branch: branch ?? "",
     };
-    if (typeof link === "string" && !file) {
+    if (typeof link === "string" && file === null) {
         const url = driveLink(link);
         return url ? { ...info, url, pdf: null } : null;
     }
@@ -77,7 +78,7 @@ export async function parseContribution(form: FormData) {
         return null;
     if (
         !(await file.slice(0, 5).text()).startsWith("%PDF-") ||
-        !(await file.slice(-1024).text()).includes("%%EOF")
+        !(await file.slice(-1024).text()).trimEnd().endsWith("%%EOF")
     )
         return null;
     return { ...info, url: null, pdf: file };

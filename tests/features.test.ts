@@ -1,3 +1,4 @@
+import { getContributionConfig } from "../src/lib/contribution-config";
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import {
@@ -59,6 +60,7 @@ test("reject empty, oversized or mislabeled PDF files", async () => {
         "",
         "Not a PDF",
         "%PDF-partial",
+        "%PDF-1.4\n%%EOF\ntrailing data",
         "%PDF-" + "x".repeat(maxPdfBytes) + "%%EOF",
     ]) {
         const body = form();
@@ -68,4 +70,32 @@ test("reject empty, oversized or mislabeled PDF files", async () => {
         );
         assert.equal(await parseContribution(body), null);
     }
+});
+
+test("reject ambiguous sources, duplicate subjects and binary branch fields", async () => {
+    for (const [key, value] of [
+        ["file", ""],
+        ["subject", "Other"],
+        ["branch", new File(["x"], "x")],
+    ] as const) {
+        const body = form();
+        body.set("link", url);
+        body.append(key, value);
+        assert.equal(await parseContribution(body), null);
+    }
+});
+
+test("submissions require both Discord and rate limiting configuration", () => {
+    const env = {
+        DISCORD_BOT_TOKEN: "test",
+        CONTRIBUTIONS_CHANNEL_ID: "channel",
+        UPSTASH_REDIS_REST_URL: "https://example.org",
+        UPSTASH_REDIS_REST_TOKEN: "test",
+    };
+    assert.deepEqual(getContributionConfig(env), {
+        token: "test",
+        channel: "channel",
+    });
+    for (const key of Object.keys(env))
+        assert.equal(getContributionConfig({ ...env, [key]: "" }), null, key);
 });

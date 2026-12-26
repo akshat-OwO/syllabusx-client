@@ -1,3 +1,4 @@
+import { getContributionConfig } from "@/lib/contribution-config";
 import { Ratelimit } from "@upstash/ratelimit";
 import { bcaSemesterList, branchList, semesterList } from "@/config";
 import { maxPdfBytes, parseContribution } from "@/lib/contribution";
@@ -14,15 +15,8 @@ const fail = (error: string, status: number) =>
     Response.json({ error }, { status });
 
 export async function POST(request: Request) {
-    const token = process.env.DISCORD_BOT_TOKEN;
-    const channel = process.env.CONTRIBUTIONS_CHANNEL_ID;
-    if (
-        !token ||
-        !channel ||
-        !process.env.UPSTASH_REDIS_REST_URL ||
-        !process.env.UPSTASH_REDIS_REST_TOKEN
-    )
-        return fail("Submissions are currently unavailable.", 503);
+    const config = getContributionConfig();
+    if (!config) return fail("Submissions are currently unavailable.", 503);
     const origin = request.headers.get("origin");
     if (
         origin &&
@@ -78,9 +72,9 @@ export async function POST(request: Request) {
         )
             return fail("Check the course, semester and department.", 400);
 
-        const discord = new DiscordClient(token);
+        const discord = new DiscordClient(config.token);
         await discord.sendEmbed(
-            channel,
+            config.channel,
             {
                 title: "Study notes awaiting review",
                 description:
