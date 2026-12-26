@@ -149,3 +149,13 @@ Made with [contrib.rocks](https://contrib.rocks).
 # Support 🙏
 
 If you like the project and want to support us, please consider starring our repository as a token of appreciation. A heartfelt thank you to those who have contributed to this project. We are really grateful for your contribution. You all are amazing. Opensource for the win 🚀
+
+## Community notes
+
+Open `/contact-us#contribute` to send an individual Google Drive file link or a PDF (up to 3 MiB) for manual review. Without a configured channel the page shows email instructions instead. No submission is automatically added to the catalogue.
+
+Set `CONTRIBUTIONS_CHANNEL_ID` to a **private** Discord moderation channel in the deployment environment and release workflow secrets. The existing bot needs Send Messages, Embed Links and Attach Files there. Configure the existing Upstash credentials. The endpoint assumes Cloudflare supplies the client IP and limits submissions to three per hour per IP. Direct local requests share one bucket.
+
+Discord retains messages and attachments until moderators remove them. Check ownership, access and personal information before publication. File signatures and MIME checks do not detect malicious PDF contents. Scan attachments before opening and remove rejected submissions. The site never fetches submitted URLs.
+
+Run `pnpm test:features` with Node 20 or later for the local regression tests.

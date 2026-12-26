@@ -16,11 +16,20 @@ export class DiscordClient {
 
     async sendEmbed(
         channelId: string,
-        embed: APIEmbed
-        // thread?: boolean
+        embed: APIEmbed,
+        pdf?: Uint8Array
     ): Promise<RESTPostAPIChannelMessageResult> {
         return this.rest.post(Routes.channelMessages(channelId), {
-            body: { embeds: [embed] },
+            body: { embeds: [embed], allowed_mentions: { parse: [] } },
+            files: pdf
+                ? [
+                      {
+                          name: "notes.pdf",
+                          data: pdf,
+                          contentType: "application/pdf",
+                      },
+                  ]
+                : undefined,
         }) as Promise<RESTPostAPIChannelMessageResult>;
     }
     async sendMessage(

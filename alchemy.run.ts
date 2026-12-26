@@ -35,6 +35,7 @@ const bindings: Bindings = {
         process.env.UPSTASH_REDIS_REST_TOKEN
     ),
     DISCORD_BOT_TOKEN: alchemy.secret(process.env.DISCORD_BOT_TOKEN),
+    CONTRIBUTIONS_CHANNEL_ID: process.env.CONTRIBUTIONS_CHANNEL_ID ?? "",
     DISCORD_CHANNEL_ID: process.env.DISCORD_CHANNEL_ID ?? "",
 };
 

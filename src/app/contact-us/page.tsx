@@ -1,3 +1,4 @@
+import { ContributionForm } from "@/components/ContributionForm";
 import { FeedbackFormTrigger } from "@/components/FeedbackForm";
 import { buttonVariants } from "@/components/ui/button";
 import LayoutWrapper from "@/layouts/LayoutWrapper";
@@ -63,6 +64,18 @@ const Page = () => {
                     Mail us <Mail className="h-4 w-4" />
                 </a>
             </div>
+            {process.env.CONTRIBUTIONS_CHANNEL_ID ? (
+                <ContributionForm />
+            ) : (
+                <p
+                    id="contribute"
+                    className="text-center text-sm text-muted-foreground"
+                >
+                    To share notes, email the team a view-only Google Drive link
+                    with your course, semester and subject. Only send work you
+                    have permission to share.
+                </p>
+            )}
         </LayoutWrapper>
     );
 };
